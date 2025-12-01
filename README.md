@@ -1,98 +1,169 @@
-# PinBolt
-A lightweight app that saves your live locations and lets you view your current city, state, country, and PIN instantly — even from notification. Refresh your location with one tap and keep every snapshot organized in a clean list.
+# Live Location List + Notification Viewer
 
-# Getting Started
+A minimal React Native app that tracks live location snapshots and displays them in a list with notification integration.
 
-> **Note**: Make sure you have completed the [Set Up Your Environment](https://reactnative.dev/docs/set-up-your-environment) guide before proceeding.
+## Features
 
-## Step 1: Start Metro
+- 📍 **Live Location Tracking**: Fetch current device location with one tap
+- 📋 **Location History**: View up to 20 recent location snapshots
+- 🔔 **Smart Notifications**: Android notifications with expandable details and action buttons
+- 🗺️ **Map Integration**: Open any location in Google Maps
+- 💾 **Offline Support**: Persists location history locally
+- 🔒 **Permission Handling**: Graceful permission requests with settings link
 
-First, you will need to run **Metro**, the JavaScript build tool for React Native.
+## Tech Stack
 
-To start the Metro dev server, run the following command from the root of your React Native project:
+- React Native 0.82.1
+- TypeScript
+- `react-native-geolocation-service` - Location services
+- `@notifee/react-native` - Rich notifications
+- `@react-native-async-storage/async-storage` - Local storage
+- `react-native-permissions` - Permission handling
 
-```sh
-# Using npm
-npm start
+## Project Structure
 
-# OR using Yarn
-yarn start
+```
+src/
+├── components/
+│   └── LocationCard.tsx          # Card UI for location snapshots
+├── hooks/
+│   └── useLocations.ts            # Location fetch & storage logic
+├── notifications/
+│   └── NotificationManager.ts     # Notification setup & actions
+└── utils/
+    ├── formatters.ts              # Date & address formatters
+    ├── permissions.ts             # Permission utilities
+    └── types.ts                   # TypeScript definitions
 ```
 
-## Step 2: Build and run your app
+## Setup Instructions
 
-With Metro running, open a new terminal window/pane from the root of your React Native project, and use one of the following commands to build and run your Android or iOS app:
+### Prerequisites
+
+- Node.js 20+ (or use nvm to install)
+- React Native development environment (Android Studio / Xcode)
+- iOS: CocoaPods installed
+- Android: Android SDK configured
+
+### Installation
+
+1. **Clone and install dependencies**:
+   ```bash
+   cd LiveLocationApp
+   npm install
+   ```
+
+2. **iOS Setup**:
+   ```bash
+   cd ios
+   bundle install
+   bundle exec pod install
+   cd ..
+   ```
+
+   > **Note**: If you encounter a `kconv` error with CocoaPods, this is a known Ruby 3.4 compatibility issue. Workarounds:
+   > - Downgrade to Ruby 3.3: `rvm use 3.3.0` or `rbenv install 3.3.0`
+   > - Or install pods without bundle: `cd ios && pod install`
+
+3. **Android Setup**:
+   - Permissions are already configured in `AndroidManifest.xml`
+   - No additional setup required
+
+### Running the App
+
+**Android**:
+```bash
+npx react-native run-android
+```
+
+**iOS**:
+```bash
+npx react-native run-ios
+```
+
+## Platform-Specific Notes
 
 ### Android
 
-```sh
-# Using npm
-npm run android
-
-# OR using Yarn
-yarn android
-```
+- **Notifications**: Fully functional with expandable details and action buttons (View/Refresh)
+- **Background Refresh**: The "Refresh" button in the notification triggers a foreground action. For true background refresh, implement a headless JS task (not included in this minimal version).
+- **Permissions**: Automatically requests `ACCESS_FINE_LOCATION` and `POST_NOTIFICATIONS` (Android 13+)
 
 ### iOS
 
-For iOS, remember to install CocoaPods dependencies (this only needs to be run on first clone or after updating native deps).
+- **Notifications**: Basic local notifications. Tapping opens the app.
+- **Background Actions**: iOS doesn't support custom notification actions without additional setup (e.g., Notification Service Extension). Current implementation opens the app on tap.
+- **Permissions**: Requests "While Using App" location permission with a user-friendly message
 
-The first time you create a new project, run the Ruby bundler to install CocoaPods itself:
+## Usage
 
-```sh
-bundle install
-```
+1. **Grant Permissions**: On first launch, allow location and notification permissions
+2. **Refresh Location**: Tap the floating refresh button (bottom-right) to fetch current location
+3. **View Details**: Tap any location card to expand and see coordinates
+4. **Open in Maps**: Tap "Open in Maps" to view location in Google Maps
+5. **Notifications** (Android): Background the app and check the notification. Tap "View" to open the app or "Refresh" to update (requires app to be alive).
 
-Then, and every time you update your native dependencies, run:
+## Limitations & Future Improvements
 
-```sh
-bundle exec pod install
-```
+### Current Limitations
 
-For more information, please visit [CocoaPods Getting Started guide](https://guides.cocoapods.org/using/getting-started.html).
+- **Reverse Geocoding**: Currently returns placeholder data. Integrate a real geocoding service (e.g., Google Geocoding API or native Geocoder module).
+- **Background Refresh (Android)**: Notification "Refresh" action only works when app is alive. Implement headless JS or a background service for true background updates.
+- **iOS Notification Actions**: Limited to opening the app. Requires Notification Service Extension for custom actions.
 
-```sh
-# Using npm
-npm run ios
+### Future Enhancements
 
-# OR using Yarn
-yarn ios
-```
+- [ ] Integrate native reverse geocoding (iOS CLGeocoder / Android Geocoder)
+- [ ] Implement Android background task for notification refresh
+- [ ] Add iOS Notification Service Extension for action buttons
+- [ ] Add location tracking intervals
+- [ ] Export location history as CSV/JSON
+- [ ] Dark mode support
 
-If everything is set up correctly, you should see your new app running in the Android Emulator, iOS Simulator, or your connected device.
+## Testing
 
-This is one way to run your app — you can also build it directly from Android Studio or Xcode.
+### Manual Test Checklist
 
-## Step 3: Modify your app
+**Android**:
+- [ ] App requests location permission on first launch
+- [ ] Refresh button fetches location and adds to list
+- [ ] Location cards expand to show coordinates
+- [ ] "Open in Maps" launches Google Maps
+- [ ] Notification appears with collapsed view
+- [ ] Expanding notification shows full details
+- [ ] "View" button in notification opens app
+- [ ] "Refresh" button updates notification (when app is alive)
+- [ ] Location history persists after app restart
 
-Now that you have successfully run the app, let's make changes!
+**iOS**:
+- [ ] App requests location permission on first launch
+- [ ] Refresh button fetches location and adds to list
+- [ ] Location cards expand to show coordinates
+- [ ] "Open in Maps" launches Apple Maps
+- [ ] Notification appears when location is updated
+- [ ] Tapping notification opens the app
 
-Open `App.tsx` in your text editor of choice and make some changes. When you save, your app will automatically update and reflect these changes — this is powered by [Fast Refresh](https://reactnative.dev/docs/fast-refresh).
+## Troubleshooting
 
-When you want to forcefully reload, for example to reset the state of your app, you can perform a full reload:
+### Location not updating
+- Ensure location services are enabled in device settings
+- Check that app has location permission granted
+- For Android emulator: Set location via Extended Controls
 
-- **Android**: Press the <kbd>R</kbd> key twice or select **"Reload"** from the **Dev Menu**, accessed via <kbd>Ctrl</kbd> + <kbd>M</kbd> (Windows/Linux) or <kbd>Cmd ⌘</kbd> + <kbd>M</kbd> (macOS).
-- **iOS**: Press <kbd>R</kbd> in iOS Simulator.
+### Notifications not showing (Android)
+- Check that notification permission is granted (Android 13+)
+- Ensure notification channels are created properly
 
-## Congratulations! :tada:
+### Build errors
+- Clear cache: `npx react-native start --reset-cache`
+- Clean builds:
+  - Android: `cd android && ./gradlew clean`
+  - iOS: `cd ios && xcodebuild clean`
 
-You've successfully run and modified your React Native App. :partying_face:
+## License
 
-### Now what?
+MIT
 
-- If you want to add this new React Native code to an existing application, check out the [Integration guide](https://reactnative.dev/docs/integration-with-existing-apps).
-- If you're curious to learn more about React Native, check out the [docs](https://reactnative.dev/docs/getting-started).
+## Contributing
 
-# Troubleshooting
-
-If you're having issues getting the above steps to work, see the [Troubleshooting](https://reactnative.dev/docs/troubleshooting) page.
-
-# Learn More
-
-To learn more about React Native, take a look at the following resources:
-
-- [React Native Website](https://reactnative.dev) - learn more about React Native.
-- [Getting Started](https://reactnative.dev/docs/environment-setup) - an **overview** of React Native and how setup your environment.
-- [Learn the Basics](https://reactnative.dev/docs/getting-started) - a **guided tour** of the React Native **basics**.
-- [Blog](https://reactnative.dev/blog) - read the latest official React Native **Blog** posts.
-- [`@facebook/react-native`](https://github.com/facebook/react-native) - the Open Source; GitHub **repository** for React Native.
+This is a minimal demonstration app. Feel free to fork and extend functionality!
