@@ -10,4 +10,6 @@ export interface LocationSnapshot {
     state?: string;
     country?: string;
     postalCode?: string;
+    name?: string;
+    isPinned?: boolean;
 }

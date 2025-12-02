@@ -9,7 +9,11 @@ import {
   TouchableOpacity,
   ActivityIndicator,
   Alert,
+  Platform,
 } from 'react-native';
+import LinearGradient from 'react-native-linear-gradient';
+import Icon from 'react-native-vector-icons/MaterialCommunityIcons';
+import BootSplash from 'react-native-bootsplash';
 import { useLocations } from './src/hooks/useLocations';
 import { LocationCard } from './src/components/LocationCard';
 import {
@@ -24,7 +28,15 @@ import {
 } from './src/notifications/NotificationManager';
 
 function App(): React.JSX.Element {
-  const { locations, isRefreshing, error, refreshLocation } = useLocations();
+  const {
+    locations,
+    isRefreshing,
+    error,
+    refreshLocation,
+    togglePin,
+    deleteLocation,
+    updateLocationName
+  } = useLocations();
   const [permissionGranted, setPermissionGranted] = useState(false);
   const [highlightedId, setHighlightedId] = useState<string | null>(null);
 
@@ -59,6 +71,9 @@ function App(): React.JSX.Element {
 
     // Initialize notifications
     await initNotifications();
+
+    // Hide splash screen after initialization
+    await BootSplash.hide({ fade: true });
   };
 
   const handleRefresh = async () => {
@@ -80,118 +95,162 @@ function App(): React.JSX.Element {
   };
 
   return (
-    <SafeAreaView style={styles.container}>
-      <StatusBar barStyle="dark-content" backgroundColor="#fff" />
+    <LinearGradient
+      colors={['#4c669f', '#3b5998', '#192f6a']}
+      style={styles.container}>
+      <SafeAreaView style={styles.safeArea}>
+        <StatusBar barStyle="light-content" backgroundColor="transparent" translucent />
 
-      {/* Header */}
-      <View style={styles.header}>
-        <Text style={styles.headerTitle}>Live Locations</Text>
-        <Text style={styles.headerSubtitle}>
-          {locations.length} snapshot{locations.length !== 1 && 's'}
-        </Text>
-      </View>
-
-      {/* Permission denied message */}
-      {!permissionGranted && (
-        <View style={styles.permissionCard}>
-          <Text style={styles.permissionTitle}>Location Permission Required</Text>
-          <Text style={styles.permissionText}>
-            Please grant location permission to use this app.
-          </Text>
-          <TouchableOpacity
-            style={styles.permissionButton}
-            onPress={showPermissionDeniedAlert}>
-            <Text style={styles.permissionButtonText}>Grant Permission</Text>
-          </TouchableOpacity>
-        </View>
-      )}
-
-      {/* Error message */}
-      {error && (
-        <View style={styles.errorCard}>
-          <Text style={styles.errorText}>{error}</Text>
-        </View>
-      )}
-
-      {/* Location list */}
-      <ScrollView style={styles.scrollView}>
-        {locations.length === 0 && (
-          <View style={styles.emptyState}>
-            <Text style={styles.emptyStateText}>
-              No locations yet. Tap the refresh button to get started!
+        {/* Header */}
+        <View style={styles.header}>
+          <View>
+            <Text style={styles.headerTitle}>Pinbolt</Text>
+            <Text style={styles.headerSubtitle}>
+              {locations.length} snapshot{locations.length !== 1 && 's'}
             </Text>
+          </View>
+          <View style={styles.headerIconContainer}>
+            <Icon name="map-marker-radius" size={30} color="#fff" />
+          </View>
+        </View>
+
+        {/* Permission denied message */}
+        {!permissionGranted && (
+          <View style={styles.permissionCard}>
+            <Icon name="alert-circle" size={24} color="#856404" style={styles.permissionIcon} />
+            <View style={styles.permissionContent}>
+              <Text style={styles.permissionTitle}>Location Permission Required</Text>
+              <Text style={styles.permissionText}>
+                Please grant location permission to use this app.
+              </Text>
+              <TouchableOpacity
+                style={styles.permissionButton}
+                onPress={showPermissionDeniedAlert}>
+                <Text style={styles.permissionButtonText}>Grant Permission</Text>
+              </TouchableOpacity>
+            </View>
           </View>
         )}
 
-        {locations.map(location => (
-          <LocationCard
-            key={location.id}
-            location={location}
-            isHighlighted={location.id === highlightedId}
-          />
-        ))}
-      </ScrollView>
-
-      {/* Floating refresh button */}
-      <TouchableOpacity
-        style={[styles.fab, isRefreshing && styles.fabDisabled]}
-        onPress={handleRefresh}
-        disabled={isRefreshing}
-        activeOpacity={0.8}>
-        {isRefreshing ? (
-          <ActivityIndicator color="#fff" size="small" />
-        ) : (
-          <Text style={styles.fabIcon}>↻</Text>
+        {/* Error message */}
+        {error && (
+          <View style={styles.errorCard}>
+            <Icon name="alert-octagon" size={20} color="#721c24" style={styles.errorIcon} />
+            <Text style={styles.errorText}>{error}</Text>
+          </View>
         )}
-      </TouchableOpacity>
-    </SafeAreaView>
+
+        {/* Location list */}
+        <ScrollView style={styles.scrollView} contentContainerStyle={styles.scrollContent}>
+          {locations.length === 0 && (
+            <View style={styles.emptyState}>
+              <Icon name="map-search-outline" size={64} color="rgba(255,255,255,0.5)" />
+              <Text style={styles.emptyStateText}>
+                No locations yet. Tap the refresh button to get started!
+              </Text>
+            </View>
+          )}
+
+          {locations.map(location => (
+            <LocationCard
+              key={location.id}
+              location={location}
+              isHighlighted={location.id === highlightedId}
+              onTogglePin={() => togglePin(location.id)}
+              onDelete={() => deleteLocation(location.id)}
+              onUpdateName={(name) => updateLocationName(location.id, name)}
+            />
+          ))}
+        </ScrollView>
+
+        {/* Floating refresh button */}
+        <TouchableOpacity
+          style={[styles.fab, isRefreshing && styles.fabDisabled]}
+          onPress={handleRefresh}
+          disabled={isRefreshing}
+          activeOpacity={0.8}>
+          {isRefreshing ? (
+            <ActivityIndicator color="#4c669f" size="small" />
+          ) : (
+            <Icon name="refresh" size={30} color="#4c669f" />
+          )}
+        </TouchableOpacity>
+      </SafeAreaView>
+    </LinearGradient>
   );
 }
 
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: '#f5f5f5',
+  },
+  safeArea: {
+    flex: 1,
   },
   header: {
-    backgroundColor: '#fff',
-    paddingHorizontal: 16,
+    paddingHorizontal: 20,
     paddingVertical: 20,
-    borderBottomWidth: 1,
-    borderBottomColor: '#e0e0e0',
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    marginTop: Platform.OS === 'android' ? 30 : 0,
   },
   headerTitle: {
-    fontSize: 28,
-    fontWeight: '700',
-    color: '#212121',
-    marginBottom: 4,
+    fontSize: 32,
+    fontWeight: '800',
+    color: '#fff',
+    letterSpacing: 0.5,
+    textShadowColor: 'rgba(0, 0, 0, 0.3)',
+    textShadowOffset: { width: 0, height: 2 },
+    textShadowRadius: 4,
   },
   headerSubtitle: {
     fontSize: 14,
-    color: '#757575',
+    color: 'rgba(255, 255, 255, 0.8)',
+    marginTop: 4,
+    fontWeight: '500',
+  },
+  headerIconContainer: {
+    backgroundColor: 'rgba(255,255,255,0.2)',
+    padding: 10,
+    borderRadius: 12,
+    borderWidth: 1,
+    borderColor: 'rgba(255,255,255,0.3)',
   },
   permissionCard: {
     backgroundColor: '#fff3cd',
     margin: 16,
     padding: 16,
-    borderRadius: 12,
-    borderLeftWidth: 4,
-    borderLeftColor: '#ffc107',
+    borderRadius: 16,
+    flexDirection: 'row',
+    shadowColor: '#000',
+    shadowOffset: { width: 0, height: 4 },
+    shadowOpacity: 0.2,
+    shadowRadius: 8,
+    elevation: 5,
+  },
+  permissionIcon: {
+    marginRight: 12,
+    marginTop: 2,
+  },
+  permissionContent: {
+    flex: 1,
   },
   permissionTitle: {
     fontSize: 16,
-    fontWeight: '600',
+    fontWeight: '700',
     color: '#856404',
-    marginBottom: 8,
+    marginBottom: 4,
   },
   permissionText: {
     fontSize: 14,
     color: '#856404',
     marginBottom: 12,
+    lineHeight: 20,
   },
   permissionButton: {
     backgroundColor: '#ffc107',
-    paddingVertical: 10,
+    paddingVertical: 8,
     paddingHorizontal: 16,
     borderRadius: 8,
     alignSelf: 'flex-start',
@@ -199,55 +258,63 @@ const styles = StyleSheet.create({
   permissionButtonText: {
     color: '#212121',
     fontSize: 14,
-    fontWeight: '600',
+    fontWeight: '700',
   },
   errorCard: {
     backgroundColor: '#f8d7da',
     margin: 16,
     padding: 12,
-    borderRadius: 8,
+    borderRadius: 12,
+    flexDirection: 'row',
+    alignItems: 'center',
     borderLeftWidth: 4,
     borderLeftColor: '#dc3545',
+  },
+  errorIcon: {
+    marginRight: 10,
   },
   errorText: {
     color: '#721c24',
     fontSize: 14,
+    flex: 1,
   },
   scrollView: {
     flex: 1,
   },
+  scrollContent: {
+    paddingBottom: 100,
+  },
   emptyState: {
-    padding: 32,
+    padding: 40,
     alignItems: 'center',
+    justifyContent: 'center',
+    marginTop: 60,
   },
   emptyStateText: {
     fontSize: 16,
-    color: '#9e9e9e',
+    color: 'rgba(255, 255, 255, 0.7)',
     textAlign: 'center',
+    marginTop: 16,
+    lineHeight: 24,
   },
   fab: {
     position: 'absolute',
-    bottom: 24,
-    right: 24,
-    width: 56,
-    height: 56,
-    borderRadius: 28,
-    backgroundColor: '#2196f3',
+    bottom: 30,
+    right: 30,
+    width: 64,
+    height: 64,
+    borderRadius: 32,
+    backgroundColor: '#fff',
     justifyContent: 'center',
     alignItems: 'center',
     shadowColor: '#000',
-    shadowOffset: { width: 0, height: 4 },
+    shadowOffset: { width: 0, height: 8 },
     shadowOpacity: 0.3,
-    shadowRadius: 8,
+    shadowRadius: 12,
     elevation: 8,
   },
   fabDisabled: {
-    backgroundColor: '#90caf9',
-  },
-  fabIcon: {
-    fontSize: 32,
-    color: '#fff',
-    fontWeight: '700',
+    opacity: 0.7,
   },
 });
 

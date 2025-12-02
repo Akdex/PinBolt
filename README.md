@@ -1,59 +1,53 @@
-# Live Location List + Notification Viewer
+# PinBolt ⚡️
 
-A minimal React Native app that tracks live location snapshots and displays them in a list with notification integration.
+**PinBolt** is a lightning-fast, minimal React Native application for tracking and managing live location snapshots. Designed for speed and simplicity, it allows users to capture their current location, view a history of snapshots, and interact via smart notifications.
 
-## Features
+## 🚀 Features
 
-- 📍 **Live Location Tracking**: Fetch current device location with one tap
-- 📋 **Location History**: View up to 20 recent location snapshots
-- 🔔 **Smart Notifications**: Android notifications with expandable details and action buttons
-- 🗺️ **Map Integration**: Open any location in Google Maps
-- 💾 **Offline Support**: Persists location history locally
-- 🔒 **Permission Handling**: Graceful permission requests with settings link
+- **Instant Location Capture**: Get your current coordinates and address with a single tap.
+- **Smart History**: Automatically caches the last 20 location snapshots for offline access.
+- **Interactive Notifications**:
+  - **Android**: Expandable notifications with "View" and "Refresh" actions.
+  - **iOS**: Local notifications for location updates.
+- **Map Integration**: Seamlessly open any captured location in Google Maps or Apple Maps.
+- **Privacy First**: Location data is stored locally on your device.
+- **Battery Efficient**: Optimized for minimal battery usage with on-demand updates.
 
-## Tech Stack
+## 🛠 Tech Stack
 
-- React Native 0.82.1
-- TypeScript
-- `react-native-geolocation-service` - Location services
-- `@notifee/react-native` - Rich notifications
-- `@react-native-async-storage/async-storage` - Local storage
-- `react-native-permissions` - Permission handling
+- **Core**: React Native 0.82.1 + TypeScript
+- **Location**: `react-native-geolocation-service`
+- **Notifications**: `@notifee/react-native`
+- **Storage**: `@react-native-async-storage/async-storage`
+- **Permissions**: `react-native-permissions`
 
-## Project Structure
+## 📱 Screenshots
 
-```
-src/
-├── components/
-│   └── LocationCard.tsx          # Card UI for location snapshots
-├── hooks/
-│   └── useLocations.ts            # Location fetch & storage logic
-├── notifications/
-│   └── NotificationManager.ts     # Notification setup & actions
-└── utils/
-    ├── formatters.ts              # Date & address formatters
-    ├── permissions.ts             # Permission utilities
-    └── types.ts                   # TypeScript definitions
-```
+*(Add screenshots here)*
 
-## Setup Instructions
+## 🏁 Getting Started
 
 ### Prerequisites
 
-- Node.js 20+ (or use nvm to install)
-- React Native development environment (Android Studio / Xcode)
-- iOS: CocoaPods installed
-- Android: Android SDK configured
+- Node.js 20+
+- Watchman
+- **iOS**: Xcode 15+ (macOS only)
+- **Android**: Android Studio & JDK 17
 
 ### Installation
 
-1. **Clone and install dependencies**:
+1. **Clone the repository**
    ```bash
-   cd LiveLocationApp
+   git clone https://github.com/yourusername/PinBolt.git
+   cd PinBolt
+   ```
+
+2. **Install dependencies**
+   ```bash
    npm install
    ```
 
-2. **iOS Setup**:
+3. **iOS Setup (macOS only)**
    ```bash
    cd ios
    bundle install
@@ -61,109 +55,40 @@ src/
    cd ..
    ```
 
-   > **Note**: If you encounter a `kconv` error with CocoaPods, this is a known Ruby 3.4 compatibility issue. Workarounds:
-   > - Downgrade to Ruby 3.3: `rvm use 3.3.0` or `rbenv install 3.3.0`
-   > - Or install pods without bundle: `cd ios && pod install`
-
-3. **Android Setup**:
-   - Permissions are already configured in `AndroidManifest.xml`
-   - No additional setup required
-
 ### Running the App
 
-**Android**:
+**Android**
 ```bash
 npx react-native run-android
 ```
 
-**iOS**:
+**iOS**
 ```bash
 npx react-native run-ios
 ```
 
-## Platform-Specific Notes
+## 📖 Usage Guide
+
+1. **Permissions**: Grant location and notification permissions upon first launch.
+2. **Refresh**: Tap the floating action button (FAB) in the bottom right to capture a new location snapshot.
+3. **View Details**: Tap any card in the list to expand it and view precise coordinates.
+4. **Maps**: Tap "Open in Maps" within an expanded card to view the location in your default map app.
+5. **Background Updates (Android)**: Use the "Refresh" action on the notification to update your location without opening the app (requires app to be in background but alive).
+
+## ⚠️ Platform Notes
 
 ### Android
-
-- **Notifications**: Fully functional with expandable details and action buttons (View/Refresh)
-- **Background Refresh**: The "Refresh" button in the notification triggers a foreground action. For true background refresh, implement a headless JS task (not included in this minimal version).
-- **Permissions**: Automatically requests `ACCESS_FINE_LOCATION` and `POST_NOTIFICATIONS` (Android 13+)
+- **Background Refresh**: The notification "Refresh" action works best when the app is in the background. If the app is fully killed, the action may not trigger until the app is relaunched.
+- **Permissions**: Automatically handles `ACCESS_FINE_LOCATION` and `POST_NOTIFICATIONS` (Android 13+).
 
 ### iOS
+- **Notifications**: Currently supports basic local notifications. Tapping a notification opens the app.
+- **Simulator**: Location features can be tested in the simulator by setting a custom location via `Features > Location`.
 
-- **Notifications**: Basic local notifications. Tapping opens the app.
-- **Background Actions**: iOS doesn't support custom notification actions without additional setup (e.g., Notification Service Extension). Current implementation opens the app on tap.
-- **Permissions**: Requests "While Using App" location permission with a user-friendly message
+## 🤝 Contributing
 
-## Usage
+Contributions are welcome! Please fork the repository and submit a Pull Request.
 
-1. **Grant Permissions**: On first launch, allow location and notification permissions
-2. **Refresh Location**: Tap the floating refresh button (bottom-right) to fetch current location
-3. **View Details**: Tap any location card to expand and see coordinates
-4. **Open in Maps**: Tap "Open in Maps" to view location in Google Maps
-5. **Notifications** (Android): Background the app and check the notification. Tap "View" to open the app or "Refresh" to update (requires app to be alive).
+## 📄 License
 
-## Limitations & Future Improvements
-
-### Current Limitations
-
-- **Reverse Geocoding**: Currently returns placeholder data. Integrate a real geocoding service (e.g., Google Geocoding API or native Geocoder module).
-- **Background Refresh (Android)**: Notification "Refresh" action only works when app is alive. Implement headless JS or a background service for true background updates.
-- **iOS Notification Actions**: Limited to opening the app. Requires Notification Service Extension for custom actions.
-
-### Future Enhancements
-
-- [ ] Integrate native reverse geocoding (iOS CLGeocoder / Android Geocoder)
-- [ ] Implement Android background task for notification refresh
-- [ ] Add iOS Notification Service Extension for action buttons
-- [ ] Add location tracking intervals
-- [ ] Export location history as CSV/JSON
-- [ ] Dark mode support
-
-## Testing
-
-### Manual Test Checklist
-
-**Android**:
-- [ ] App requests location permission on first launch
-- [ ] Refresh button fetches location and adds to list
-- [ ] Location cards expand to show coordinates
-- [ ] "Open in Maps" launches Google Maps
-- [ ] Notification appears with collapsed view
-- [ ] Expanding notification shows full details
-- [ ] "View" button in notification opens app
-- [ ] "Refresh" button updates notification (when app is alive)
-- [ ] Location history persists after app restart
-
-**iOS**:
-- [ ] App requests location permission on first launch
-- [ ] Refresh button fetches location and adds to list
-- [ ] Location cards expand to show coordinates
-- [ ] "Open in Maps" launches Apple Maps
-- [ ] Notification appears when location is updated
-- [ ] Tapping notification opens the app
-
-## Troubleshooting
-
-### Location not updating
-- Ensure location services are enabled in device settings
-- Check that app has location permission granted
-- For Android emulator: Set location via Extended Controls
-
-### Notifications not showing (Android)
-- Check that notification permission is granted (Android 13+)
-- Ensure notification channels are created properly
-
-### Build errors
-- Clear cache: `npx react-native start --reset-cache`
-- Clean builds:
-  - Android: `cd android && ./gradlew clean`
-  - iOS: `cd ios && xcodebuild clean`
-
-## License
-
-MIT
-
-## Contributing
-
-This is a minimal demonstration app. Feel free to fork and extend functionality!
+This project is licensed under the MIT License.

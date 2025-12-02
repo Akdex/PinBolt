@@ -50,25 +50,59 @@ export function useLocations() {
      * Reverse geocode coordinates to address components
      * Uses native geocoder on both platforms
      */
+    /**
+     * Reverse geocode coordinates to address components
+     * Uses OpenStreetMap Nominatim API
+     */
     const reverseGeocode = async (
         latitude: number,
         longitude: number
     ): Promise<Partial<LocationSnapshot>> => {
         try {
-            // For native reverse geocoding, we'd use react-native-geocoding or similar
-            // For simplicity in this example, we'll use a placeholder
-            // In production, you'd use Platform-specific native geocoders
+            const response = await fetch(
+                `https://nominatim.openstreetmap.org/reverse?format=json&lat=${latitude}&lon=${longitude}&zoom=18&addressdetails=1`,
+                {
+                    headers: {
+                        'User-Agent': 'LiveLocationApp/1.0',
+                    },
+                }
+            );
 
-            // Placeholder - in real app, use native Geocoder API
+            if (!response.ok) {
+                throw new Error('Geocoding request failed');
+            }
+
+            const data = await response.json();
+            const address = data.address || {};
+
+            // Map OSM address fields to our schema
+            // OSM fields can be variable, so we try multiple fallbacks
+            const city =
+                address.city ||
+                address.town ||
+                address.village ||
+                address.suburb ||
+                address.county ||
+                'Unknown';
+
+            const state = address.state || address.region || 'Unknown';
+            const country = address.country || 'Unknown';
+            const postalCode = address.postcode || 'N/A';
+
+            return {
+                city,
+                state,
+                country,
+                postalCode,
+            };
+        } catch (err) {
+            console.error('Reverse geocoding failed:', err);
             return {
                 city: 'Unknown',
                 state: 'Unknown',
                 country: 'Unknown',
                 postalCode: 'N/A',
             };
-        } catch (err) {
-            console.error('Reverse geocoding failed:', err);
-            return {};
         }
     };
 
@@ -133,10 +167,50 @@ export function useLocations() {
         }
     }, [isRefreshing, locations]);
 
+    const togglePin = async (id: string) => {
+        const updatedLocations = locations.map(loc => {
+            if (loc.id === id) {
+                return { ...loc, isPinned: !loc.isPinned };
+            }
+            return loc;
+        });
+
+        // Sort: Pinned first, then by timestamp descending
+        updatedLocations.sort((a, b) => {
+            if (a.isPinned === b.isPinned) {
+                return b.timestamp - a.timestamp;
+            }
+            return a.isPinned ? -1 : 1;
+        });
+
+        setLocations(updatedLocations);
+        await saveLocations(updatedLocations);
+    };
+
+    const deleteLocation = async (id: string) => {
+        const updatedLocations = locations.filter(loc => loc.id !== id);
+        setLocations(updatedLocations);
+        await saveLocations(updatedLocations);
+    };
+
+    const updateLocationName = async (id: string, name: string) => {
+        const updatedLocations = locations.map(loc => {
+            if (loc.id === id) {
+                return { ...loc, name };
+            }
+            return loc;
+        });
+        setLocations(updatedLocations);
+        await saveLocations(updatedLocations);
+    };
+
     return {
         locations,
         isRefreshing,
         error,
         refreshLocation,
+        togglePin,
+        deleteLocation,
+        updateLocationName,
     };
 }
