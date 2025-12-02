@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useState, useCallback } from 'react';
 import {
   SafeAreaView,
   ScrollView,
@@ -10,6 +10,9 @@ import {
   ActivityIndicator,
   Alert,
   Platform,
+  RefreshControl,
+  LayoutAnimation,
+  UIManager,
 } from 'react-native';
 import LinearGradient from 'react-native-linear-gradient';
 import Icon from 'react-native-vector-icons/MaterialCommunityIcons';
@@ -26,6 +29,11 @@ import {
   initNotifications,
   updateLocationNotification,
 } from './src/notifications/NotificationManager';
+
+// Enable LayoutAnimation on Android
+if (Platform.OS === 'android' && UIManager.setLayoutAnimationEnabledExperimental) {
+  UIManager.setLayoutAnimationEnabledExperimental(true);
+}
 
 function App(): React.JSX.Element {
   const {
@@ -49,6 +57,8 @@ function App(): React.JSX.Element {
     if (locations.length > 0) {
       updateLocationNotification(locations[0]);
     }
+    // Animate layout changes
+    LayoutAnimation.configureNext(LayoutAnimation.Presets.easeInEaseOut);
   }, [locations]);
 
   const initApp = async () => {
@@ -76,7 +86,7 @@ function App(): React.JSX.Element {
     await BootSplash.hide({ fade: true });
   };
 
-  const handleRefresh = async () => {
+  const handleRefresh = useCallback(async () => {
     if (!permissionGranted) {
       showPermissionDeniedAlert();
       return;
@@ -92,7 +102,7 @@ function App(): React.JSX.Element {
     } catch (err) {
       Alert.alert('Error', 'Failed to get current location');
     }
-  };
+  }, [permissionGranted, refreshLocation]);
 
   return (
     <LinearGradient
@@ -141,7 +151,19 @@ function App(): React.JSX.Element {
         )}
 
         {/* Location list */}
-        <ScrollView style={styles.scrollView} contentContainerStyle={styles.scrollContent}>
+        <ScrollView
+          style={styles.scrollView}
+          contentContainerStyle={styles.scrollContent}
+          refreshControl={
+            <RefreshControl
+              refreshing={isRefreshing}
+              onRefresh={handleRefresh}
+              tintColor="#fff"
+              title="Pull to refresh"
+              titleColor="#fff"
+            />
+          }
+        >
           {locations.length === 0 && (
             <View style={styles.emptyState}>
               <Icon name="map-search-outline" size={64} color="rgba(255,255,255,0.5)" />
@@ -163,7 +185,7 @@ function App(): React.JSX.Element {
           ))}
         </ScrollView>
 
-        {/* Floating refresh button */}
+        {/* Floating refresh button - kept for accessibility/ease of use */}
         <TouchableOpacity
           style={[styles.fab, isRefreshing && styles.fabDisabled]}
           onPress={handleRefresh}
